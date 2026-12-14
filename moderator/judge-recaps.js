@@ -27,7 +27,7 @@ export function recapContent(recap,snapshot){
   const subject=`${event} — your judging recap`;
   const date=new Date(snapshot.generatedAt).toLocaleString('en-US');
   const intro=`Thank you for judging at ${event}. Here are your submitted scores and the wines you marked as noteworthy.`;
-  const scored=recap.items.filter(i=>i.submitted),marked=recap.items.filter(i=>i.noteworthy);
+  const scored=recap.items.filter(i=>i.submitted).sort((a,b)=>(b.total??-1)-(a.total??-1)||(a.flight?.number??Infinity)-(b.flight?.number??Infinity)||(a.position?.position??Infinity)-(b.position?.position??Infinity)),marked=recap.items.filter(i=>i.noteworthy);
   const describe=i=>`${wineName(i)} — ${flightName(i)}${i.position?.blind_code?' · Wine '+i.position.blind_code:''} — ${scoreLabel(i)}`;
   const text=[`Hello ${recap.name},`,'',intro,'',`YOUR SUBMITTED SCORES (${scored.length})`,...scored.map(i=>describe(i)+(i.noteworthy?' · ★ Noteworthy':'')),...(!scored.length?['No submitted scores yet.']:[]),'',`YOUR NOTEWORTHY WINES (${marked.length})`,...marked.map(describe),...(!marked.length?['No wines marked as noteworthy.']:[]),'',`Scores and bookmarks as of ${date}. Draft scores are excluded.`,'','Thank you,','Cincinnati International Wine Festival'].join('\n');
   const row=i=>`<tr><td style="padding:12px 8px;border-bottom:1px solid #e6e0d8"><strong>${escapeHtml(wineName(i))}</strong><br><span style="color:#70685f;font-size:12px">${escapeHtml(flightName(i))}${i.position?.blind_code?' · Wine '+escapeHtml(i.position.blind_code):''}</span>${i.noteworthy?'<br><span style="color:#a44e28;font-size:12px">★ Noteworthy</span>':''}</td><td style="padding:12px 8px;border-bottom:1px solid #e6e0d8;text-align:right;white-space:nowrap">${escapeHtml(scoreLabel(i))}</td></tr>`;
