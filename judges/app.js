@@ -62,6 +62,7 @@ $('#criteria-list').addEventListener('click',event=>{
   group.querySelectorAll('[data-score]').forEach(option=>{const selected=Number(option.dataset.score)===value;option.classList.toggle('selected',selected);option.setAttribute('aria-pressed',String(selected));});
   const criterion=button.closest('.criterion');
   criterion.querySelector('.criterion-score').textContent=`${value} / ${criteria.find(item=>item.id===attribute).max}`;
+  criterion.querySelector('.complete-criterion').disabled=false;
   const filled=criteria.filter(item=>Number.isInteger(draft.scores[item.id])).length;
   [...$('#attribute-track').children].forEach((bar,index)=>bar.classList.toggle('is-scored',Number.isInteger(draft.scores[criteria[index].id])));
   $('#attribute-track').setAttribute('aria-valuenow',String(filled));
