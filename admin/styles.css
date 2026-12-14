@@ -343,3 +343,18 @@ p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
 .admin-header-label{font-size:11px;letter-spacing:1px;color:#777;}.admin-connection{display:flex;align-items:center;justify-content:space-between;gap:12px;}.segmented{grid-template-columns:repeat(5,minmax(0,1fr));}.bottom-nav{grid-template-columns:repeat(5,minmax(0,1fr));}.role-access-card{padding:18px;border:1px solid #e4e1db;background:white;border-radius:10px;}.role-access-card p{margin:6px 0;}.role-access-card small{color:#777;}.segment{min-width:0;padding-left:6px;padding-right:6px;}
 
 .role-group-tabs{display:flex;gap:4px;padding:4px;border:1px solid #e4e1db;background:#f3f1ed;border-radius:10px;margin:18px 0 10px;width:fit-content;max-width:100%;}.role-group-tabs button{border:0;border-radius:7px;padding:11px 18px;font:600 13px Inter,Arial,sans-serif;color:#6b645a;background:transparent;cursor:pointer;}.role-group-tabs button[aria-pressed="true"]{background:white;color:var(--orange);box-shadow:0 1px 4px #0001;}#manage-roles{flex-shrink:0;}
+
+
+/* Admin controls for judge waiting-screen messages. */
+.segmented { grid-template-columns: repeat(6, minmax(0,1fr)); }
+.bottom-nav { grid-template-columns: repeat(6, minmax(0,1fr)); }
+.waiting-note-form { display:grid; gap:12px; padding:16px; margin:0 0 16px; border:1px solid var(--line); border-radius:12px; background:#fff; }
+.waiting-note-form .field { display:grid; gap:7px; }
+.waiting-note-form textarea { width:100%; min-height:90px; resize:vertical; border:1px solid #d8d8d8; border-radius:9px; padding:12px; font:inherit; }
+.waiting-note-form small { color:var(--muted); font-size:11px; }
+.waiting-note-form .primary-btn { justify-self:start; }
+.waiting-note-row { padding:14px; border:1px solid var(--line); border-radius:12px; background:#fff; }
+.waiting-note-row p { color:var(--ink); white-space:pre-wrap; overflow-wrap:anywhere; }
+.waiting-note-row > div { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:12px; }
+.waiting-note-row .secondary-btn,.waiting-note-row .danger-btn { min-height:36px; padding:0 10px; font-size:12px; }
+@media(max-width:600px){.segment{font-size:10px;padding-inline:3px}.bottom-tab span{font-size:9px}}

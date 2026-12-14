@@ -33,6 +33,7 @@
         <button class="segment active" data-view="panels">Panels</button>
         <button class="segment" data-view="flights">Flights</button>
         <button class="segment" data-view="roles">Roles</button>
+        <button class="segment" data-view="waiting">Waiting screen</button>
       </nav>
 
       <section id="panels-view" class="view active-view">
@@ -66,6 +67,15 @@
         <div class="action-row"><select id="judge-status" aria-label="Filter by login status"><option value="">All judges</option><option value="linked">Login linked</option><option value="pending">Login needed</option></select><button class="secondary-btn" id="link-judges">Link existing logins</button></div>
         <div class="action-row"><button class="secondary-btn" id="email-all-judges" type="button">Send setup emails to all judges</button></div><div class="count-bar"><span id="judge-count"></span></div><div id="judge-library-list" class="stack-list"></div>
       </section>
+      <section id="waiting-view" class="view">
+        <div class="section-heading"><div><h2>Judge waiting screen</h2><p>Add short messages that rotate while judges wait for their next flight.</p></div></div>
+        <form id="waiting-note-form" class="waiting-note-form">
+          <div class="field"><label for="waiting-note-message">New message</label><textarea id="waiting-note-message" maxlength="1000" rows="3" placeholder="Enter an instruction or event update for judges…" required></textarea><small>Up to 1,000 characters. Active messages rotate every 8 seconds.</small></div>
+          <button class="primary-btn" type="submit">Add message</button>
+        </form>
+        <div id="waiting-note-list" class="stack-list"></div>
+      </section>
+
       <section id="roles-view" class="view">
         <div class="section-heading"><div><h2>Roles</h2><p>Manage who can administer, moderate or judge this event.</p></div><button class="primary-btn" id="manage-roles">Approve access</button></div>
         <div class="role-group-tabs" role="group" aria-label="Role group"><button type="button" data-role-group="administrators" aria-pressed="true">Administrators</button><button type="button" data-role-group="judges" aria-pressed="false">Judges</button></div>
@@ -79,6 +89,7 @@
         <button class="bottom-tab active" data-view="panels">◫<span>Panels</span></button>
         <button class="bottom-tab" data-view="flights">▣<span>Flights</span></button>
         <button class="bottom-tab" data-view="roles">⚙<span>Roles</span></button>
+        <button class="bottom-tab" data-view="waiting">↻<span>Waiting</span></button>
       </nav>
   </div>
 
