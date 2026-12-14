@@ -16,3 +16,6 @@
 @media(max-width:650px){nav{gap:18px;flex-wrap:wrap;}.recap-row{align-items:flex-start;flex-direction:column;}.recap-preview-toolbar,.recap-preview-actions{padding:16px;flex-wrap:wrap;}#recap-email{padding:0 4px 12px;}#recap-email>div{padding:18px!important;}#recap-email table{font-size:12px!important;}}
 
 .recap-bulk-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;}@media(max-width:650px){.recap-bulk-actions{justify-content:flex-start;}#recaps-view .section-title{flex-direction:column;}}
+
+
+.wine-judge-notes{margin-top:20px;padding-top:16px;border-top:1px solid var(--line);}.wine-judge-notes h4{font-size:12px;margin:0 0 10px;color:#514d43;}.wine-judge-notes article{padding:10px 12px;margin:8px 0;background:#f7f5f0;border-radius:7px;}.wine-judge-notes article strong{font-size:11px;}.wine-judge-notes article p{margin:5px 0 0;color:#4f4d47;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;}

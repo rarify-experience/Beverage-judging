@@ -2,7 +2,7 @@ import {db,eventId,$,esc,rpc,unwrap,rows,requireUser,toolbar,attributes,guard,me
 import {criteria} from './criteria.js';
 import {createBookmarks} from './bookmarks.js';
 let bookmarks;
-let account,flights=[],flightWines=[],assignments=[],panels=[],submissions=[],waitingNotes=[],wineNotes=new Map(),wineNoteEdits=new Map(),drafts=new Map(),currentFlight=null,currentWine=null,openCriterion='sight',queue=Promise.resolve(),submitting=false;
+let account,flights=[],flightWines=[],assignments=[],panels=[],submissions=[],waitingNotes=[],wineNotes=new Map(),wineNoteEdits=new Map(),wineNoteTimers=new Map(),wineNoteQueues=new Map(),drafts=new Map(),currentFlight=null,currentWine=null,openCriterion='sight',queue=Promise.resolve(),submitting=false;
 let waitingMessageIndex=0;
 const waitingNoteTimer=setInterval(()=>{if(waitingNotes.length>1&&$('#waiting-screen').classList.contains('active')){waitingMessageIndex=(waitingMessageIndex+1)%waitingNotes.length;renderWaitingMessage();}},8000);
 window.addEventListener('pagehide',()=>clearInterval(waitingNoteTimer),{once:true});
@@ -41,8 +41,7 @@ function renderWine(){
   $('#wine-total-label').textContent=submitted||filled===criteria.length?'Wine total':'Draft total';
   $('#criteria-list').innerHTML=criteria.map((c,i)=>`<section class="criterion ${c.id===openCriterion?'open':''}"><button type="button" class="criterion-summary" data-criterion="${c.id}" aria-expanded="${c.id===openCriterion}" aria-controls="criterion-body-${c.id}"><span><span class="title">${esc(c.title)}</span>${c.subtitle?`<span class="subtitle">${esc(c.subtitle)}</span>`:''}</span><span class="criterion-right"><span class="criterion-score">${scores[c.id]??'—'} / ${c.max}</span><span class="criterion-chevron" aria-hidden="true"></span></span></button><div id="criterion-body-${c.id}" class="criterion-body" ${c.id===openCriterion?'':'hidden'}><div class="score-buttons" style="--score-count:${c.max+1}">${Array.from({length:c.max+1},(_,v)=>`<button type="button" class="score-btn ${scores[c.id]===v?'selected':''}" data-score="${v}" data-attribute="${c.id}" aria-pressed="${scores[c.id]===v}" aria-label="${esc(c.title)} score ${v}" ${submitted||submitting?'disabled':''}>${v}</button>`).join('')}</div><div class="guide"><strong>Scoring guide</strong>${c.guide.map(line=>`<div>${esc(line)}</div>`).join('')}</div><button class="complete-criterion" data-next="${c.id}" ${scores[c.id]===undefined?'disabled':''}>${submitted?'View next attribute':i===criteria.length-1?'Review wine':'Complete attribute'}</button></div></section>`).join('');
   const noteInput=$('#wine-note-input');noteInput.value=wineNoteEdits.has(currentWine)?wineNoteEdits.get(currentWine):(wineNotes.get(currentWine)||'');$('#wine-note-status').textContent='';
-  noteInput.oninput=()=>{if(noteInput.value===(wineNotes.get(currentWine)||''))wineNoteEdits.delete(currentWine);else wineNoteEdits.set(currentWine,noteInput.value);};
-  $('#save-wine-note').onclick=saveWineNote;
+  noteInput.oninput=()=>queueWineNoteSave(currentWine,noteInput.value);
   $('#submit-wine').disabled=!!submitted||!complete(draft.scores)||submitting;
   $('#submit-wine').textContent=submitted?'Wine submitted':submitting?'Submitting…':'Submit wine';
   document.querySelectorAll('[data-criterion]').forEach(b=>b.onclick=()=>{openCriterion=openCriterion===b.dataset.criterion?null:b.dataset.criterion;renderWine();if(openCriterion)scrollAttributeIntoView();});
@@ -50,7 +49,35 @@ function renderWine(){
 
 }
 
-async function saveWineNote(){const wine=currentWine;if(!wine)return;const input=$('#wine-note-input'),button=$('#save-wine-note'),text=input.value.trim(),status=$('#wine-note-status');button.disabled=true;button.textContent='Saving…';status.textContent='';try{if(text){await unwrap(db.from('judge_wine_notes').upsert({event_id:eventId,judge_id:account.user.id,wine_id:wine,note:text},{onConflict:'event_id,judge_id,wine_id'}));wineNotes.set(wine,text);}else{await unwrap(db.from('judge_wine_notes').delete().eq('event_id',eventId).eq('judge_id',account.user.id).eq('wine_id',wine));wineNotes.delete(wine);}wineNoteEdits.delete(wine);status.textContent='Saved privately';}catch(error){status.textContent='Could not save. Please retry.';message('Your wine note was not saved. '+error.message,true);}finally{button.disabled=false;button.textContent='Save note';}}
+function setWineNoteStatus(wine,text){if(currentWine===wine)$('#wine-note-status').textContent=text;}
+function queueWineNoteSave(wine,value){
+  wineNoteEdits.set(wine,value);
+  setWineNoteStatus(wine,'Saving automatically…');
+  clearTimeout(wineNoteTimers.get(wine));
+  wineNoteTimers.set(wine,setTimeout(()=>persistWineNote(wine).catch(()=>{}),500));
+}
+function persistWineNote(wine){
+  clearTimeout(wineNoteTimers.get(wine));wineNoteTimers.delete(wine);
+  const previous=wineNoteQueues.get(wine)||Promise.resolve();
+  const task=previous.catch(()=>{}).then(async()=>{
+    const raw=wineNoteEdits.get(wine);if(raw===undefined)return;
+    const text=raw.trim(),saved=wineNotes.get(wine)||'';
+    if(text!==saved){
+      if(text)await unwrap(db.from('judge_wine_notes').upsert({event_id:eventId,judge_id:account.user.id,wine_id:wine,note:text},{onConflict:'event_id,judge_id,wine_id'}));
+      else await unwrap(db.from('judge_wine_notes').delete().eq('event_id',eventId).eq('judge_id',account.user.id).eq('wine_id',wine));
+      if(text)wineNotes.set(wine,text);else wineNotes.delete(wine);
+    }
+    if(wineNoteEdits.get(wine)===raw){wineNoteEdits.delete(wine);setWineNoteStatus(wine,'Saved for moderator review');}
+    else setWineNoteStatus(wine,'Saving latest change…');
+  });
+  const tracked=task.then(()=>{if(wineNoteQueues.get(wine)===tracked)wineNoteQueues.delete(wine);},error=>{if(wineNoteQueues.get(wine)===tracked)wineNoteQueues.delete(wine);setWineNoteStatus(wine,'Could not save · reconnect and retry');message('The note has not reached the moderator review. '+error.message,true);throw error;});
+  wineNoteQueues.set(wine,tracked);return tracked;
+}
+async function flushWineNote(wine){
+  clearTimeout(wineNoteTimers.get(wine));wineNoteTimers.delete(wine);
+  if(wineNoteEdits.has(wine))await persistWineNote(wine);
+  const pending=wineNoteQueues.get(wine);if(pending)await pending;
+}
 
 $('#criteria-list').addEventListener('click',event=>{
   const button=event.target.closest('[data-score]');
@@ -74,10 +101,10 @@ $('#criteria-list').addEventListener('click',event=>{
   persistDraft(currentFlight,currentWine);
 });
 function persistDraft(f,w){const draft=scoresFor(f,w);const snapshot={...draft.scores};const assignment=assignments.find(a=>a.flight_id===f);queue=queue.then(async()=>{if(receipt(f,w)||!draft.dirty)return;try{if(!assignment)throw Error('No released panel assignment');await unwrap(db.from('score_drafts').upsert({event_id:eventId,flight_id:f,panel_id:assignment.panel_id,wine_id:w,judge_id:account.user.id,...Object.fromEntries(attributes.map(([k])=>[k,snapshot[k]??null]))},{onConflict:'event_id,flight_id,wine_id,judge_id'}));if(JSON.stringify(draft.scores)===JSON.stringify(snapshot))draft.dirty=false;cache();if(currentFlight===f&&currentWine===w)$('#draft-status').textContent=draft.dirty?'Saving latest change…':'Draft saved · private to you';}catch(e){if(currentFlight===f&&currentWine===w)$('#draft-status').textContent='Draft not synced · reconnect and retry';message('Draft is backed up in this browser. '+e.message,true);}});return queue;}
-async function submit(){if(submitting||receipt(currentFlight,currentWine))return;const draft=scoresFor(currentFlight,currentWine);if(!complete(draft.scores))return;if(!confirm('Submit this wine? Its scores will be final and visible to the moderator.'))return;const f=currentFlight,w=currentWine,a=assignments.find(a=>a.flight_id===f);submitting=true;renderWine();try{await queue;const result=await rpc('submit_wine',{p_flight_id:f,p_panel_id:a.panel_id,p_wine_id:w,p_scores:{...draft.scores}});const confirmed=Array.isArray(result)?result[0]:result;if(!confirmed?.submitted_at)throw Error('No submission receipt returned');submissions=submissions.filter(s=>!(s.flight_id===f&&s.wine_id===w));submissions.push(confirmed);drafts.delete(draftKey(f,w));cache();currentFlight=f;currentWine=null;renderFlight();screen('flight');message('Wine submitted. Receipt confirmed.');}catch(e){message('Submission was not confirmed. Please retry. '+e.message,true);}finally{submitting=false;renderWine();}}
+async function submit(){if(submitting||receipt(currentFlight,currentWine))return;const draft=scoresFor(currentFlight,currentWine);if(!complete(draft.scores))return;if(!confirm('Submit this wine? Its scores will be final and visible to the moderator.'))return;const f=currentFlight,w=currentWine,a=assignments.find(a=>a.flight_id===f);try{await flushWineNote(w);}catch(error){message('Could not save your note, so this wine was not submitted. '+error.message,true);return;}submitting=true;renderWine();try{await queue;const result=await rpc('submit_wine',{p_flight_id:f,p_panel_id:a.panel_id,p_wine_id:w,p_scores:{...draft.scores}});const confirmed=Array.isArray(result)?result[0]:result;if(!confirmed?.submitted_at)throw Error('No submission receipt returned');submissions=submissions.filter(s=>!(s.flight_id===f&&s.wine_id===w));submissions.push(confirmed);drafts.delete(draftKey(f,w));cache();currentFlight=f;currentWine=null;renderFlight();screen('flight');message('Wine submitted. Receipt confirmed.');}catch(e){message('Submission was not confirmed. Please retry. '+e.message,true);}finally{submitting=false;renderWine();}}
 $('#submit-wine').onclick=submit;$('#back-flight').onclick=$('#save-back').onclick=()=>{renderFlight();screen('flight');};$('#back-waiting').onclick=()=>{currentFlight=null;currentWine=null;renderWaiting();screen('waiting');};
 window.addEventListener('online',()=>{for(const [key,d] of drafts)if(d.dirty){const [f,w]=key.split(':');persistDraft(f,w);}});
-window.addEventListener('beforeunload',e=>{if([...drafts.values()].some(d=>d.dirty)||wineNoteEdits.size){e.preventDefault();e.returnValue='';}});
+window.addEventListener('beforeunload',e=>{if([...drafts.values()].some(d=>d.dirty)||wineNoteEdits.size||wineNoteQueues.size){e.preventDefault();e.returnValue='';}});
 guard(async()=>{account=await requireUser(['judge']);toolbar(account);bookmarks=createBookmarks({db,eventId,userId:account.user.id});try{const pending=JSON.parse(localStorage.getItem(storageKey())||'{}');for(const [key,d] of Object.entries(pending))if(d.dirty)drafts.set(key,d);}catch{message('Unable to restore browser drafts.',true);}await refresh();for(const [key,d] of drafts)if(d.dirty){const [f,w]=key.split(':');persistDraft(f,w);}watch(['flight_panels','score_submissions','waiting_screen_notes'],refresh);})();
 
 function renderBookmark(){
