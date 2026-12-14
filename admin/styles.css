@@ -285,8 +285,8 @@ p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
   .app-shell { margin-top: 24px; min-height: calc(100vh - 48px); border-radius: 28px; overflow: hidden; box-shadow: 0 22px 60px rgba(0,0,0,.12); }
   .bottom-nav { bottom: 24px; border-radius: 0 0 28px 28px; }
   .modal-backdrop { align-items: center; }
-  .judge-actions { flex-wrap:nowrap; }
-  .judge-actions .primary-btn { width:auto; }
+  .judge-actions { width:min(100%,360px); }
+  .judge-actions .primary-btn { width:100%; }
   .modal { border-radius: 22px; max-height: 86vh; }
 }
 
@@ -298,8 +298,9 @@ p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
 .library-tools { margin-bottom: 14px; }
 .filter-grid.compact { margin-bottom: 0; }
 .wine-heading { align-items: center; }
-.judge-actions { display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end; }
-.judge-actions .primary-btn { white-space:nowrap; }
+.judge-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; width:min(100%,360px); flex-shrink:0; }
+.judge-actions .primary-btn { white-space:nowrap; width:100%; padding-inline:10px; }
+.flight-editor .checklist { width:calc(100% - 40px); margin-inline:auto; }
 .wine-heading .primary-btn { padding-inline: 12px; white-space: nowrap; }
 .wine-card { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #fff; }
 .wine-card-main { border: 0; background: transparent; width: 100%; display: grid; grid-template-columns: 52px 1fr 18px; gap: 10px; align-items: center; padding: 12px; text-align: left; }
