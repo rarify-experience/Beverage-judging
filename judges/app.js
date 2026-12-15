@@ -3,7 +3,7 @@ import {criteria} from './criteria.js';
 import {createBookmarks} from './bookmarks.js';
 let bookmarks;
 let account,flights=[],flightWines=[],assignments=[],panels=[],submissions=[],waitingNotes=[],wineNotes=new Map(),wineNoteEdits=new Map(),wineNoteTimers=new Map(),wineNoteQueues=new Map(),drafts=new Map(),currentFlight=null,currentWine=null,openCriterion='sight',queue=Promise.resolve(),submitting=false;
-let waitingMessageIndex=0;
+let waitingMessageIndex=0,closedFlightsOpen=false;
 const waitingNoteTimer=setInterval(()=>{if(waitingNotes.length>1&&$('#waiting-screen').classList.contains('active')){waitingMessageIndex=(waitingMessageIndex+1)%waitingNotes.length;renderWaitingMessage();}},8000);
 window.addEventListener('pagehide',()=>clearInterval(waitingNoteTimer),{once:true});
 const draftKey=(f,w)=>f+':'+w;
@@ -16,7 +16,47 @@ function scoresFor(f,w){const key=draftKey(f,w);if(!drafts.has(key))drafts.set(k
 function screen(name){for(const element of document.querySelectorAll('.screen'))element.classList.toggle('active',element.id===name+'-screen');}
 async function refresh(){const [fs,ws,as,ps,ss,ds,notes,waiting]=await Promise.all([rows('flights'),rows('flight_wines'),rows('flight_panels'),rows('panels'),rows('score_submissions',q=>q.eq('judge_id',account.user.id).order('flight_id').order('wine_id')),rows('score_drafts',q=>q.eq('judge_id',account.user.id).order('flight_id').order('wine_id')),rows('judge_wine_notes',q=>q.eq('judge_id',account.user.id)),rows('waiting_screen_notes',q=>q.eq('active',true).order('sort_order').order('created_at'))]);await bookmarks.refresh();flights=fs.sort((a,b)=>a.number-b.number);flightWines=ws;assignments=as;panels=ps;submissions=ss;waitingNotes=waiting;waitingMessageIndex=waitingNotes.length?waitingMessageIndex%waitingNotes.length:0;for(const note of notes)wineNotes.set(note.wine_id,note.note);for(const [wineId] of wineNotes)if(!notes.some(note=>note.wine_id===wineId))wineNotes.delete(wineId);for(const d of ds){const key=draftKey(d.flight_id,d.wine_id);if(!drafts.has(key)||!drafts.get(key).dirty)drafts.set(key,{scores:Object.fromEntries(attributes.filter(([k])=>d[k]!==null).map(([k])=>[k,d[k]])),dirty:false});}for(const s of submissions)drafts.delete(draftKey(s.flight_id,s.wine_id));cache();renderWaiting();if(currentFlight)renderFlight();if(currentWine&&receipt(currentFlight,currentWine))renderWine();}
 function renderWaitingMessage(){const box=$('#waiting-message'),text=$('#waiting-message-text');if(!waitingNotes.length){box.hidden=true;return;}box.hidden=false;text.textContent=waitingNotes[waitingMessageIndex]?.message||'';}
-function renderWaiting(){renderWaitingMessage();$('#judge-name').textContent=account.profile.display_name;$('#panel-name').textContent=panels.map(p=>'Panel '+p.letter).join(' · ')||'Awaiting panel assignment';const pending=flights.filter(f=>flightItems(f.id).some(w=>!receipt(f.id,w.wine_id)));$('#waiting-status').textContent=pending.length?'Your next flight is ready':'Awaiting your next flight';$('#waiting-flights').innerHTML=flights.map(f=>{const wines=flightItems(f.id),n=wines.filter(w=>receipt(f.id,w.wine_id)).length;return `<button class="flight-choice" data-flight="${f.id}"><strong>${esc(f.name)} ${n===wines.length?'✓':'→'}</strong><small>${wines.length} wines · ${n} submitted${n===wines.length?' · View receipts':''}</small></button>`;}).join('');document.querySelectorAll('[data-flight]').forEach(b=>b.onclick=()=>{currentFlight=b.dataset.flight;currentWine=null;renderFlight();screen('flight');});}
+function judgeHomeFlights(){
+  const judgePanelIds=new Set(panels.map(panel=>panel.id));
+  const released=new Map();
+  for(const assignment of assignments){
+    if(!judgePanelIds.has(assignment.panel_id)||!assignment.released_at)continue;
+    const time=Date.parse(assignment.released_at)||0;
+    const previous=released.get(assignment.flight_id);
+    if(previous===undefined||time<previous)released.set(assignment.flight_id,time);
+  }
+  const eligible=flights.filter(flight=>released.has(flight.id));
+  const completed=flight=>{const wines=flightItems(flight.id);return wines.length>0&&wines.every(wine=>!!receipt(flight.id,wine.wine_id));};
+  const active=eligible.filter(flight=>!completed(flight)).sort((a,b)=>released.get(a.id)-released.get(b.id)||a.number-b.number);
+  const closed=eligible.filter(completed).sort((a,b)=>b.number-a.number);
+  return {current:active[0]||null,closed};
+}
+function openFlightFromHome(flightId){currentFlight=flightId;currentWine=null;renderFlight();screen('flight');}
+function renderWaiting(){
+  renderWaitingMessage();
+  $('#judge-name').textContent=account.profile.display_name;
+  $('#panel-name').textContent=panels.map(panel=>'Panel '+panel.letter).join(' · ')||'Awaiting panel assignment';
+  const {current,closed}=judgeHomeFlights();
+  const status=$('#waiting-status');
+  const flightsBox=$('#waiting-flights');
+  if(current){
+    const wines=flightItems(current.id),submitted=wines.filter(wine=>receipt(current.id,wine.wine_id)).length;
+    status.hidden=false;
+    status.textContent='Your next flight is ready';
+    flightsBox.innerHTML=`<button class="flight-choice" data-flight="${current.id}"><span class="flight-choice-copy"><span class="flight-choice-label">Current flight</span><strong>Flight ${esc(current.number)}</strong><small>${wines.length} wines · ${submitted} submitted</small></span><span class="flight-choice-arrow" aria-hidden="true">→</span></button>`;
+  }else{
+    status.hidden=true;
+    flightsBox.innerHTML='<div class="awaiting-card"><strong>Awaiting next flight</strong><p>Your next flight will appear here when your moderator releases it.</p></div>';
+  }
+  flightsBox.querySelector('[data-flight]')?.addEventListener('click',event=>openFlightFromHome(event.currentTarget.dataset.flight));
+  $('#closed-flight-count').textContent=String(closed.length);
+  const toggle=$('#closed-flights-toggle'),list=$('#closed-flight-list');
+  toggle.setAttribute('aria-expanded',String(closedFlightsOpen));
+  list.hidden=!closedFlightsOpen;
+  list.innerHTML=closed.map(flight=>{const wines=flightItems(flight.id),submitted=wines.filter(wine=>receipt(flight.id,wine.wine_id)).length;return `<button class="closed-flight-item" type="button" data-flight="${flight.id}"><span><strong>Flight ${esc(flight.number)}</strong><small>${wines.length} wines · ${submitted} submitted</small></span><span class="flight-choice-arrow" aria-hidden="true">→</span></button>`;}).join('')||'<p class="closed-flight-empty">Completed flights will appear here.</p>';
+  list.querySelectorAll('[data-flight]').forEach(button=>button.addEventListener('click',event=>openFlightFromHome(event.currentTarget.dataset.flight)));
+  toggle.onclick=()=>{closedFlightsOpen=!closedFlightsOpen;toggle.setAttribute('aria-expanded',String(closedFlightsOpen));list.hidden=!closedFlightsOpen;};
+}
 function renderFlight(){const f=flights.find(f=>f.id===currentFlight);if(!f)return;$('#flight-title').textContent=f.name;$('#flight-description').textContent=f.description;const wines=flightItems(f.id),n=wines.filter(w=>receipt(f.id,w.wine_id)).length;$('#progress-fill').style.width=(wines.length?n/wines.length*100:0)+'%';$('#progress-copy').textContent=`${n} of ${wines.length} wines submitted`;$('#wine-list').innerHTML=wines.map(w=>{const s=receipt(f.id,w.wine_id),draft=scoresFor(f.id,w.wine_id);return `<button class="wine-tile" data-wine="${w.wine_id}"><span class="list-number">${w.position}</span><span class="wine-main"><strong>Wine ${esc(w.blind_code)}</strong><span>${bookmarks.has(f.id,w.wine_id)?'★ Noteworthy · ':''}${s?'Submission confirmed':complete(draft.scores)?'Draft complete · ready to submit':Object.keys(draft.scores).length?'Draft in progress':'Not scored'}</span></span><span class="wine-state"><span class="score">${s?s.total+'/20':'›'}</span></span></button>`;}).join('');document.querySelectorAll('[data-wine]').forEach(b=>b.onclick=()=>{currentWine=b.dataset.wine;const draft=scoresFor(currentFlight,currentWine);openCriterion=attributes.find(([id])=>draft.scores[id]===undefined)?.[0]||'sight';renderWine();screen('wine');scrollAttributeIntoView(false);});}
 function renderWine(){
   const wine=flightItems(currentFlight).find(w=>w.wine_id===currentWine);

@@ -767,3 +767,58 @@ button:focus-visible {
 
 /* Make score controls respond as direct taps on touchscreens. */
 #wine-screen .score-btn { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+
+
+/* Existing page-specific refinements, consolidated from the judge document. */
+.flight-choice{width:100%;border:1px solid #ffffff77;border-radius:10px;padding:16px;margin:8px 0;background:white;color:#222;text-align:left;cursor:pointer}.flight-choice small{display:block;margin-top:6px;color:#666}.flight-choice strong{font-size:16px}.waiting-status{margin:22px 0!important}.orange-screen .connection{color:#fff}.waiting-message{order:6;width:100%;min-height:160px;margin: auto 0 18px;padding:30px 24px;border:1px solid #ffffff88;border-radius:16px;background:#ffffff16;color:#fff;line-height:1.55;display:grid;place-items:center}.waiting-message[hidden]{display:none}.waiting-message p{color:inherit;font-size:22px;line-height:1.5;text-align:left;white-space:pre-wrap;width:100%}.waiting-flights{order:5}.orange-screen #connection-status{order:7;margin-top:0}.wine-note-card{margin:18px;padding:16px;border:1px solid #e6e2dc;border-radius:13px;background:white}.wine-note-card label{display:block;margin-bottom:8px;font-size:14px;font-weight:600;color:#25231f}.wine-note-card p{margin:0 0 12px;font-size:11px;color:#79736b}.wine-note-card textarea{display:block;width:100%;min-height:100px;resize:vertical;border:1px solid #ddd6cc;border-radius:9px;padding:12px;font:inherit;font-size:14px;line-height:1.5;color:#25231f}.wine-note-card button{margin-top:10px;min-height:42px;padding:0 16px;border:0;border-radius:9px;background:#f4540c;color:white;font:inherit;font-size:13px;font-weight:600}.wine-note-status{display:inline-block;margin-left:10px;font-size:11px;color:#52654c}.screen-header button{border:0;background:none;color:#bd4c28;font:inherit;cursor:pointer}.flight-list-header{position:relative;padding-top:66px}.flight-list-header #back-waiting{position:absolute;top:12px;left:14px;min-height:44px;padding:8px 10px;text-align:left;font-size:15px}.wine-tile{width:100%}.judge-saved{font-size:11px;color:#777;padding:12px 24px}.criterion-body[hidden]{display:none}.submitted-note{padding:20px;background:#f2f8f2;margin:20px;border-radius:10px;line-height:1.6}.screen{padding-bottom:100px}.waiting-flights{width:100%}.orange-screen{padding-bottom:35px}.account-bar{position:sticky;top:0}.app-shell{min-height:calc(100vh - 40px)}@media(max-width:600px){.app-shell{padding:0}.phone{height:calc(100dvh - 40px);min-height:0;border:0;border-radius:0;width:100%;box-shadow:none}}
+
+/* Judge home: vineyard artwork, official brand mark, and compact editorial hierarchy. */
+body:has(#waiting-screen.active){background:#963d1f;}
+body:has(#waiting-screen.active) .account-bar{width:min(100%,430px);min-height:44px;margin:0 auto;padding:10px 20px;background:#9d421f;color:#fff;border-color:#ffffff35;}
+body:has(#waiting-screen.active) .account-bar a,body:has(#waiting-screen.active) .account-bar button{color:#fff;}
+body:has(#waiting-screen.active) .account-bar span{display:none;}
+#waiting-screen{padding:0;min-height:100%;background:transparent;}
+#waiting-screen .orange-screen{width:100%;min-height:100%;padding:18px 22px 26px;align-items:stretch;gap:0;color:#fff;background-color:#aa4c23;background-image:linear-gradient(180deg,rgba(115,42,15,.10),rgba(100,34,12,.24)),url('/shared/rarify-judge-background.webp');background-size:cover;background-position:center top;background-repeat:no-repeat;}
+#waiting-screen .rarify-logo{display:block;width:112px;height:auto;max-height:48px;object-fit:contain;align-self:center;margin:0 auto 9px;}
+#waiting-screen .event-lockup{margin:0 auto;text-align:center;color:#fff;font-family:Arial,sans-serif;font-size:11px;line-height:1.4;font-weight:500;letter-spacing:.19em;text-transform:uppercase;}
+#waiting-screen h1{margin:20px 0 1px;text-align:center;color:#fff;font-family:Georgia,'Times New Roman',serif;font-size:34px;line-height:1.16;font-weight:400;letter-spacing:-.025em;}
+#waiting-screen .judge-panel{margin:2px 0 0;text-align:center;color:#fff;font-family:Georgia,'Times New Roman',serif;font-size:15px;font-style:italic;line-height:1.4;}
+#waiting-screen .waiting-status{display:flex;align-items:center;gap:9px;margin:21px 0 12px!important;color:#fff;font-family:Arial,sans-serif;font-size:13px;font-weight:500;line-height:1.4;}
+#waiting-screen .waiting-status::before{content:"";width:8px;height:8px;flex:none;border-radius:50%;background:#9ad97a;box-shadow:0 0 0 3px #9ad97a22;}
+#waiting-screen .waiting-flights{width:100%;margin:0;}
+#waiting-screen .flight-choice{display:flex;align-items:center;gap:13px;width:100%;min-height:88px;margin:0;padding:14px 16px;border:1px solid #fff;border-radius:13px;background:#fff9ef;color:#432719;text-align:left;box-shadow:0 8px 24px #54240e20;}
+#waiting-screen .flight-choice-copy{display:grid;gap:3px;min-width:0;flex:1;}
+#waiting-screen .flight-choice-label{font:600 9px/1.4 Arial,sans-serif;letter-spacing:.15em;text-transform:uppercase;color:#a45530;}
+#waiting-screen .flight-choice strong{font:400 22px/1.2 Georgia,'Times New Roman',serif;color:#3d2519;}
+#waiting-screen .flight-choice small{margin:0;color:#79685b;font:13px/1.4 Arial,sans-serif;}
+#waiting-screen .flight-choice-arrow{color:#a34e25;font:28px/1 Arial,sans-serif;}
+#waiting-screen .awaiting-card{padding:17px 18px;border:1px solid #fff9;border-radius:13px;background:#fff2e2e8;color:#432719;box-shadow:0 8px 24px #54240e20;}
+#waiting-screen .awaiting-card strong{display:block;font:400 21px/1.25 Georgia,'Times New Roman',serif;}
+#waiting-screen .awaiting-card p{margin:6px 0 0;color:#756456;font:13px/1.5 Arial,sans-serif;}
+#waiting-screen .waiting-message{width:100%;min-height:0;margin:13px 0 14px;padding:14px 16px;display:block;border:1px solid #fff9;border-radius:13px;background:#fff2e229;color:#fff;line-height:1.5;box-shadow:0 8px 24px #54240e13;}
+#waiting-screen .waiting-message[hidden]{display:none;}
+#waiting-screen .waiting-message h2{margin:0 0 7px;font:400 17px/1.3 Georgia,'Times New Roman',serif;color:#fff;}
+#waiting-screen .waiting-message p{width:100%;margin:0;color:#fff;font:13px/1.5 Arial,sans-serif;text-align:left;white-space:pre-wrap;}
+#waiting-screen .closed-flights{width:100%;}
+#waiting-screen .closed-flights-toggle{display:flex;align-items:center;gap:11px;width:100%;min-height:56px;padding:11px 15px;border:1px solid #fff9;border-radius:12px;background:#fff2e229;color:#fff;text-align:left;font:500 15px/1.3 Arial,sans-serif;box-shadow:0 8px 24px #54240e13;cursor:pointer;}
+#waiting-screen .closed-flight-icon{font-size:19px;line-height:1;opacity:.92;}
+#waiting-screen .closed-flight-count{display:grid;place-items:center;min-width:23px;height:23px;padding:0 6px;border-radius:20px;background:#fff2d7;color:#63331d;font:600 12px/1 Arial,sans-serif;}
+#waiting-screen .closed-flight-chevron{width:8px;height:8px;margin-left:auto;border-right:1.5px solid #fff;border-bottom:1.5px solid #fff;transform:rotate(45deg);transition:transform .16s ease;}
+#waiting-screen .closed-flights-toggle[aria-expanded="true"] .closed-flight-chevron{transform:rotate(225deg);margin-top:7px;}
+#waiting-screen .closed-flight-list{display:grid;gap:7px;padding-top:8px;}
+#waiting-screen .closed-flight-list[hidden]{display:none;}
+#waiting-screen .closed-flight-item{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:54px;padding:10px 14px;border:1px solid #fff9;border-radius:10px;background:#fff8ed;color:#432719;text-align:left;cursor:pointer;}
+#waiting-screen .closed-flight-item strong{font:400 16px/1.25 Georgia,'Times New Roman',serif;}
+#waiting-screen .closed-flight-item small{display:block;margin-top:3px;color:#79685b;font:11px/1.35 Arial,sans-serif;}
+#waiting-screen .closed-flight-item .flight-choice-arrow{font:21px/1 Arial,sans-serif;color:#a34e25;}
+#waiting-screen #connection-status{margin:17px 0 0;color:#fff;text-align:center;font:11px/1.4 Arial,sans-serif;}
+#waiting-screen .connection::before{content:"";display:inline-block;width:6px;height:6px;margin:0 7px 1px 0;border-radius:50%;background:#9ad97a;}
+@media(max-width:600px){
+  body:has(#waiting-screen.active) .account-bar{width:100%;}
+  .app-shell{min-height:calc(100dvh - 44px);padding:0;}
+  .phone{width:100%;height:calc(100dvh - 44px);min-height:0;border:0;border-radius:0;box-shadow:none;}
+  #waiting-screen .orange-screen{padding:15px 20px max(22px,env(safe-area-inset-bottom));}
+  #waiting-screen h1{font-size:32px;margin-top:17px;}
+  #waiting-screen .waiting-status{margin-top:18px!important;}
+}
+#waiting-screen .closed-flight-empty{margin:0;padding:11px 14px;color:#fff;font:12px/1.4 Arial,sans-serif;}
