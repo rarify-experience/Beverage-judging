@@ -822,3 +822,12 @@ body:has(#waiting-screen.active) .account-bar span{display:none;}
   #waiting-screen .waiting-status{margin-top:18px!important;}
 }
 #waiting-screen .closed-flight-empty{margin:0;padding:11px 14px;color:#fff;font:12px/1.4 Arial,sans-serif;}
+
+/* Final home-screen flow: current/awaiting flight, note, then collapsed history. */
+#waiting-screen .waiting-status{order:5;}
+#waiting-screen .waiting-flights{order:6;margin:0;}
+#waiting-screen .waiting-status[hidden]+.waiting-flights{margin-top:22px;}
+#waiting-screen .waiting-message{order:7;margin:20px 0 0;padding:17px 18px;}
+#waiting-screen .waiting-message p{font-size:15px;line-height:1.55;}
+#waiting-screen .closed-flights{order:8;margin-top:18px;}
+#waiting-screen #connection-status{order:9;margin-top:18px;}
