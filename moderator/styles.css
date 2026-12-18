@@ -19,3 +19,14 @@
 
 
 .wine-judge-notes{margin-top:20px;padding-top:16px;border-top:1px solid var(--line);}.wine-judge-notes h4{font-size:12px;margin:0 0 10px;color:#514d43;}.wine-judge-notes article{padding:10px 12px;margin:8px 0;background:#f7f5f0;border-radius:7px;}.wine-judge-notes article strong{font-size:11px;}.wine-judge-notes article p{margin:5px 0 0;color:#4f4d47;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;}
+
+.status.is-recalled{color:#965516;font-weight:700}
+.secondary.recall-action{color:#965516;border-color:#d5ad7e}
+.recall-dialog{width:min(460px,calc(100% - 32px));padding:28px;border:1px solid var(--line);border-radius:12px;background:#fff;color:#272620;box-shadow:0 16px 60px #0002}
+.recall-dialog::backdrop{background:#26211999}
+.recall-dialog .recall-warning{border:1px solid #e9cfae;background:#fff4e5;border-radius:8px;padding:14px;color:#85511c;font-size:13px}
+.recall-dialog .recall-warning p{margin:6px 0 0}
+.recall-dialog textarea{display:block;width:100%;margin:7px 0 15px;padding:10px;resize:vertical;border:1px solid var(--line);border-radius:6px;font:inherit;font-size:13px}
+.recall-dialog-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:18px}
+.recall-dialog .recall-confirm{background:#99591e;border-color:#99591e}
+.recall-dialog .recall-error{color:#9d2821}
